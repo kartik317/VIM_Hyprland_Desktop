@@ -5,11 +5,11 @@ import "../theme"
 
 // Reusable Neovim-LSP-hover-style float.
 //
-//   HoverFloat {
+//   Popup {
 //       target: someItem                 // item to attach to
 //       shown: someCondition             // when to show it
 //       title: "wifi  MyNetwork"         // optional first line + separator
-//       HoverRow { label: "link"; value: "866 Mbit/s" }
+//       popupRow { label: "link"; value: "866 Mbit/s" }
 //       Text { text: "anything else" }   // any children go in the body
 //   }
 //
@@ -46,7 +46,7 @@ PopupWindow {
     implicitHeight: card.implicitHeight + gap
 
     Rectangle {
-        id: card
+	id: card
         x: 0
         // gap goes on the side facing the target
         y: (float.anchorGravity & Edges.Bottom) ? float.gap : 0
@@ -55,7 +55,7 @@ PopupWindow {
         implicitHeight: col.implicitHeight + 16
         height: implicitHeight
         radius: 0
-        color: Colors.colBg
+        color: Qt.alpha(Colors.colBg, 0.9)
         border.width: 1
         border.color: Colors.colCyan
 

@@ -13,8 +13,6 @@ import "./OSD"
 import "./wallpaper_clock"
 //import "./voice_assistant"
 import "./clipboard"
-import "./system_tray"
-import "./notifications"
 
 ShellRoot {
     // ── Bar ────────────────────────────────────────────────────────────────
@@ -52,9 +50,6 @@ ShellRoot {
         }
     }
 
-
-    TrayPanel {}
-
     Clipboard {}
 
     LockScreen {} 
@@ -64,8 +59,6 @@ ShellRoot {
     WallpaperSwitcher {}
 
     LiveWallpaperSwitcher {}
-
-    NotificationCenter {}
 
     Component.onCompleted: {
         Qt.application.organizationName = "SickRice"

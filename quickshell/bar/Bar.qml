@@ -9,7 +9,7 @@ import "../theme"
 
 Scope {
     id: root
-    
+
     // battery (UPower reports percentage as 0..1)
     readonly property var bat: UPower.displayDevice
     readonly property int batPercent: bat ? Math.round(bat.percentage * 100) : 0
@@ -29,7 +29,7 @@ Scope {
     ? modeOverride
     : ((active && active.fullscreen) ? "FULL" : "NORMAL")
     property string whichPopup: ""    // popup opened by keybind: "wifi" | "volume" | "clock" | "media" | ""
-    
+
     function modeColor(m) {
 	if (m === "INSERT") return Colors.colGreen
 	if (m === "VISUAL") return Colors.colMagenta
@@ -49,6 +49,64 @@ Scope {
 	}
     }
 
+    property string cmdError: ""
+
+    // name -> args passed to `qs ipc call`
+    readonly property var commands: ({
+	"al": { args: ["applauncher", "toggle"] },
+	"ws": { args: ["wallpaper-switcher", "toggle"] },
+	"lws": { args: ["live-wallpaper-switcher", "toggle"] },
+	"lock": { args: ["lockscreen", "lock"] },
+	"pw": { args: ["powermenu", "toggle"] }
+    })
+
+    // how to launch a command inside a terminal (change to yours)
+    readonly property var terminal: ["kitty", "-e"]
+
+    function flashError(msg) {
+	cmdError = msg
+	errorTimer.restart()
+    }
+
+    function runCommand(raw) {
+	var name = raw.trim()
+	modeOverride = ""                       // back to NORMAL first, so the new window can take focus
+	if (name === "") return
+
+	// kitty <command>  ->  run inside a kitty window (bare "kitty" just opens one)
+	if (name === "kitty" || name.indexOf("kitty ") === 0) {
+	    var tcmd = name.substring(5).trim()
+	    Quickshell.execDetached(tcmd === ""
+	    ? ["kitty"]
+	    : ["kitty", "sh", "-c", tcmd])
+	    return
+	}
+
+	// exec <command>  ->  run directly, no terminal (reboot, shutdown, ...)
+	if (name === "exec" || name.indexOf("exec ") === 0) {
+	    var cmd = name.substring(4).trim()
+	    if (cmd === "") {
+		flashError("usage: exec <command>")
+		return
+	    }
+	    Quickshell.execDetached(["sh", "-c", cmd])
+	    return
+	}
+
+	// otherwise: built-in qs ipc commands
+	if (!commands.hasOwnProperty(name)) {
+	    flashError("unknown command: " + name)
+	    return
+	}
+	Quickshell.execDetached(["qs", "ipc", "call"].concat(commands[name].args))
+    }
+
+    Timer {
+	id: errorTimer
+	interval: 1500
+	onTriggered: root.cmdError = ""
+    }
+
     Variants {
 	model: Quickshell.screens
 
@@ -58,6 +116,9 @@ Scope {
 	    readonly property bool focusedHere: Hyprland.focusedMonitor && Hyprland.focusedMonitor.name === modelData.name
 	    readonly property string whichPopupOnCurrentMoniter: focusedHere ? root.whichPopup : ""
 	    WlrLayershell.namespace: "qsbar"
+	    WlrLayershell.keyboardFocus: (root.mode === "COMMAND" && focusedHere)
+	    ? WlrKeyboardFocus.Exclusive
+	    : WlrKeyboardFocus.None
 	    screen: modelData
 
 	    anchors {
@@ -99,8 +160,11 @@ Scope {
 
 		Workspaces {}
 
+		// Active window title
 		Text {
-		    Layout.fillWidth: true
+		    id: windowTitle
+		    Layout.fillWidth: !cmdLine.visible
+		    Layout.maximumWidth: cmdLine.visible ? bar.width * 0.4 : Number.POSITIVE_INFINITY
 		    Layout.leftMargin: 10
 		    Layout.rightMargin: 10
 		    elide: Text.ElideRight
@@ -108,10 +172,69 @@ Scope {
 		    textFormat: Text.PlainText
 		    text: root.active
 		    ? (root.active.title !== "" ? root.active.title : root.active.appId)
-		    : "[]"
+		    : ""
 		    color: Colors.colFg
 		    font.family: root.fontFamily
 		    font.pixelSize: root.fontSize
+		}
+
+		// command line
+		RowLayout {
+		    id: cmdLine
+		    readonly property bool open: bar.focusedHere && root.mode === "COMMAND"
+		    visible: open || (bar.focusedHere && root.cmdError !== "")
+		    Layout.fillWidth: true
+		    Layout.fillHeight: true
+		    spacing: 0
+
+		    onOpenChanged: {
+			if (open) {
+			    cmdInput.text = ""
+			    cmdInput.forceActiveFocus()
+			}
+		    }
+
+		    Text {
+			visible: cmdLine.open
+			text: ":"
+			color: Colors.colYellow
+			font.family: root.fontFamily
+			font.pixelSize: root.fontSize
+			font.bold: true
+		    }
+
+		    TextInput {
+			id: cmdInput
+			visible: cmdLine.open
+			Layout.alignment: Qt.AlignVCenter
+			color: Colors.colFg
+			font.family: root.fontFamily
+			font.pixelSize: root.fontSize
+			cursorVisible: true
+			selectByMouse: false
+
+			readonly property var matches: Object.keys(root.commands).concat(["exec ", "kitty "])
+			.filter(function(k) { return k.indexOf(text) === 0 && k !== text })
+
+			onAccepted: root.runCommand(text)
+			Keys.onEscapePressed: root.modeOverride = ""
+			Keys.onTabPressed: {
+			    if (matches.length > 0) {
+				text = matches[0]
+				cursorPosition = text.length
+			    }
+			}
+		    }
+		    // error flash
+		    Text {
+			visible: !cmdLine.open && root.cmdError !== ""
+			text: root.cmdError
+			color: Colors.colRed
+			font.family: root.fontFamily
+			font.pixelSize: root.fontSize
+		    }
+
+		    Item { Layout.fillWidth: true }   // pushes everything else to the right
 		}
 
 		MediaControls {

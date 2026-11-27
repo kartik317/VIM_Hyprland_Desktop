@@ -57,11 +57,10 @@ MouseArea {
         return String.fromCodePoint(0xF057E)
     }
 
-    // Lock width across all possible volume glyphs so neighboring bar items don't shift
-    TextMetrics {
+    // Lock width across all possible volume glyphs without binding loops or Item-delegate errors
+    Item {
         id: iconMetrics
-        font.family: root.fontFamily
-        font.pixelSize: root.fontSize
+        visible: false
 
         readonly property var candidates: [
             String.fromCodePoint(0xF0581),
@@ -73,12 +72,29 @@ MouseArea {
 
         readonly property real maxWidth: {
             var m = 0;
-            for (var i = 0; i < candidates.length; i++) {
-                text = candidates[i];
-                if (advanceWidth > m) m = advanceWidth;
+            for (var i = 0; i < metricRepeater.count; i++) {
+                var item = metricRepeater.itemAt(i);
+                if (item && item.advanceWidth > m) {
+                    m = item.advanceWidth;
+                }
             }
-            text = root.icon;
             return Math.ceil(m);
+        }
+
+        Repeater {
+            id: metricRepeater
+            model: iconMetrics.candidates
+            delegate: Item {
+                required property string modelData
+                readonly property real advanceWidth: glyphMetrics.advanceWidth
+
+                TextMetrics {
+                    id: glyphMetrics
+                    font.family: root.fontFamily
+                    font.pixelSize: root.fontSize
+                    text: modelData
+                }
+            }
         }
     }
 
