@@ -9,31 +9,24 @@ import "./live_wallpaper_switcher"
 import "./lock_screen"
 import "./power_menu"
 import "./app_launcher"
-import "./OSD"
-import "./wallpaper_clock"
-//import "./voice_assistant"
 import "./clipboard"
+import "./OSD"
+import "./notifications"
 
 ShellRoot {
-    // ── Bar ────────────────────────────────────────────────────────────────
-        Bar {}
-    // ── Volume OSD ────────────────────
+
+    Bar {}
+
     Variants {
-        model: Quickshell.screens
-        VolumeOSD {
-            property var modelData
-            screen: modelData
-        }
+	model: Quickshell.screens
+	VolumeOSD {}
     }
-   //  ── Brightness OSD
+
     Variants {
-        model: Quickshell.screens
-        BrightnessOSD {
-            property var modelData
-            screen: modelData
-        }
+	model: Quickshell.screens
+	BrightnessOSD {}
     }
-    // ── Power menu overlay ─────────────────────────────────────────────────
+
     Variants {
         model: Quickshell.screens
         PowerMenu {
@@ -41,7 +34,7 @@ ShellRoot {
             screen: modelData
         }
     }
-    // ── App launcher ────────────────────────
+
     Variants {
         model: Quickshell.screens
         AppLauncher {
@@ -50,19 +43,33 @@ ShellRoot {
         }
     }
 
-    Clipboard {}
+    Variants {
+	model: Quickshell.screens
+	NotificationCenter {}
+    }
 
-    LockScreen {} 
+    Variants {
+	model: Quickshell.screens
+	Clipboard {}
+    }
 
-    //NovaPanel {}
-
-    WallpaperSwitcher {}
-
-    LiveWallpaperSwitcher {}
+    Variants {
+	model: Quickshell.screens
+	LockScreen {} 
+    }
+    
+    Variants {
+	model: Quickshell.screens
+	WallpaperSwitcher {}
+    }
+    
+    Variants {
+	model: Quickshell.screens
+	LiveWallpaperSwitcher {}
+    }
 
     Component.onCompleted: {
         Qt.application.organizationName = "SickRice"
         Qt.application.organizationDomain = "quickshell.desktop"
     }
 }
-

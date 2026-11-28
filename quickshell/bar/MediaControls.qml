@@ -4,20 +4,11 @@ import Quickshell
 import Quickshell.Services.Mpris
 import "../theme"
 
-// Music icon for the bar. When popupEnabled is true (music mode), hovering it opens a float with
-// album art, track info and controls. The float stays open while the pointer is over the icon OR
-// the float itself, so the buttons are clickable.
-//
-//   MediaControls {
-//       popupEnabled: root.mode === "MUSIC"
-//       fontFamily: root.fontFamily
-//   }
 MouseArea {
     id: root
     implicitWidth: icon.implicitWidth
     implicitHeight: icon.implicitHeight
     hoverEnabled: true
-    cursorShape: Qt.PointingHandCursor
 
     property string fontFamily: "JetBrainsMono Nerd Font"
     property int fontSize: 12
@@ -26,7 +17,6 @@ MouseArea {
 
     readonly property bool hovered: root.containsMouse
 
-    // ── keep-open logic: bridge the few px between the icon and the float ──
     property bool open: false
     readonly property bool wantOpen: popupEnabled && (root.containsMouse || float.cardHovered)
     onWantOpenChanged: {
@@ -43,7 +33,6 @@ MouseArea {
         onTriggered: root.open = false
     }
 
-    // ── bar icon ──
     Text {
         id: icon
         anchors.centerIn: parent
@@ -55,7 +44,6 @@ MouseArea {
         font.pixelSize: 14
     }
 
-    // ── terminal-style button used in the float ──
     component MediaButton: Rectangle {
         id: btn
         property string glyph: ""
@@ -91,11 +79,11 @@ MouseArea {
         }
     }
 
-    // ── the float ──
     Popup {
         id: float
         target: root
-        shown: root.forceOpen || (root.popupEnabled && root.open)
+	shown: root.forceOpen || (root.popupEnabled && root.open)
+	clickThrough: false // because it has clickable buttons
         minWidth: 270
         fontFamily: root.fontFamily
         fontSize: root.fontSize

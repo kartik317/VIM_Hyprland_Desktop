@@ -1,0 +1,10 @@
+cb
+ws
+al
+nc
+cp
+lws
+pw
+ps
+exec systemctl suspend
+systemctl suspend

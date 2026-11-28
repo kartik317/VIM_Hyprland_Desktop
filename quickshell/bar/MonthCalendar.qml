@@ -2,8 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import "../theme"
 
-// Month grid (always 6 rows, so the popup never changes height).
-//   MonthCalendar { year: 2026; month: 10; today: new Date() }   // month is 0-11
 ColumnLayout {
     id: cal
 

@@ -49,7 +49,7 @@ PanelWindow {
         onClicked: WallpaperState.hide()
     }
 
-    // ── Outer border  ────────────────────────────
+    // Outer border
 
     Rectangle {
 	id: container
@@ -83,11 +83,10 @@ PanelWindow {
         onVisibleChanged: if (visible)
             forceActiveFocus()
 
-        // ── Inner fill  ───────
         Rectangle {
             anchors.fill: parent
             anchors.margins: 1
-            color: Qt.alpha(Colors.colBg, 0.65)
+            color: Settings.transparency ? Qt.alpha(Colors.colBg, 0.65) : Colors.colBg
             radius: 0
             clip: true
 
@@ -138,8 +137,6 @@ PanelWindow {
                     }
                 }
 
-		// ── Wallpaper strip ───────────────────────────────────────────
-
 		ListView {
 		    id: strip
 		    width: parent.width
@@ -181,7 +178,6 @@ PanelWindow {
                                 opacity: thumb.isSelected ? 1.0 : 0.55
                             }
 
-                            // Selected marker (terminal-style tag, like [REC])
                             Rectangle {
                                 visible: thumb.isSelected
                                 anchors {

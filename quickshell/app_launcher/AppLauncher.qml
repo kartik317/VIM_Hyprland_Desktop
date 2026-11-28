@@ -40,7 +40,6 @@ PanelWindow {
 
     color: "transparent"
 
-    // ── State ──────────────────────────────────────────────────────────────
     property string searchQuery: ""
     property int selectedIndex: 0
     readonly property bool isSearching: searchQuery.trim() !== ""
@@ -80,14 +79,12 @@ PanelWindow {
 
     onFilteredAppsChanged: selectedIndex = 0
 
-    // ── Launch ─────────────────────────────────────────────────────────────
     function launchEntry(entry) {
         AppLauncherState.recordLaunch(entry.id);
         entry.execute();
         AppLauncherState.hide();
     }
 
-    // ── Navigation ─────────────────────────────────────────────────────────
     function navigate(delta) {
         if (filteredApps.length === 0)
             return;
@@ -107,24 +104,20 @@ PanelWindow {
         }
     }
 
-    // ── Terminal palette setup ─────────────────────────────────────────────
     readonly property color accentFill: Colors.colBlue
     readonly property color fgDim: Qt.rgba(Colors.colFg.r, Colors.colFg.g, Colors.colFg.b, 0.6)
 
-    // ── Panel geometry ─────────────────────────────────────────────────────
     readonly property int maxVisible: 8
     readonly property int itemH: 32
     readonly property int panelW: 460
     readonly property int panelH: 64 + Math.min(filteredApps.length, maxVisible) * itemH
 
-    // Click outside → close
     MouseArea {
         anchors.fill: parent
         enabled: AppLauncherState.launcherVisible
         onClicked: AppLauncherState.hide()
     }
 
-    // ── Panel ──────────────────────────────────────────────────────────────
     Rectangle {
 	id: panelBorder
 	width: root.panelW
@@ -132,7 +125,7 @@ PanelWindow {
 
 	anchors {
 	    bottom: parent.bottom
-	    bottomMargin: 0 // distance from screen edge, adjust to taste
+	    bottomMargin: 0 // distance from screen edge
 	    horizontalCenter: parent.horizontalCenter
 	}
 	visible: AppLauncherState.launcherVisible
@@ -147,11 +140,10 @@ PanelWindow {
 	    anchors.fill: parent
             anchors.margins: 1
             
-            color: Qt.alpha(Colors.colBg, 0.65)
+            color: Settings.transparency ? Qt.alpha(Colors.colBg, 0.65) : Colors.colBg
             radius: 0
             clip: true
 
-            // ── Content ────────────────────────────────────────────────────────
             Column {
                 anchors {
                     top: parent.top
@@ -162,7 +154,6 @@ PanelWindow {
                     rightMargin: 10
                 }
                 
-                // ── Search box (Terminal Prompt Style) ──────────────────────────
                 Rectangle {
                     width: parent.width
                     height: 36
@@ -236,7 +227,6 @@ PanelWindow {
                     height: 8
                 }
 
-                // ── App list ───────────────────────────────────────────────────
                 ListView {
                     id: listView
                     width: parent.width
@@ -341,4 +331,3 @@ PanelWindow {
         }
     }
 }
-

@@ -3,8 +3,6 @@ import Quickshell.Io
 import QtQuick
 import "../theme"
 
-// Icon-only system stats item for the bar. Samples CPU %, CPU temperature and RAM once a second,
-// but only while `polling` is true (bind it to the popup's visibility).
 MouseArea {
     id: root
     implicitWidth: iconText.implicitWidth
@@ -16,9 +14,8 @@ MouseArea {
     property bool polling: false
 
     readonly property bool hovered: root.containsMouse
-    readonly property string icon: "\udb80\ude9a"
+    readonly property string icon: "\uea74"
 
-    // ── data for the popup ──
     property int cpuPercent: -1        // -1 until the second sample arrives
     property real tempMilli: -1        // millidegrees C, -1 = no sensor found
     property real ramTotalKb: 0
@@ -48,18 +45,14 @@ MouseArea {
         return (kb / 1048576).toFixed(1)
     }
 
-    // 10-cell bar, e.g. ██████░░░░
     function bar(pct) {
         let n = Math.max(0, Math.min(10, Math.round(pct / 10)))
         return "█".repeat(n) + "░".repeat(10 - n)
     }
 
-    // ── sampling ──
     property real _prevTotal: 0
     property real _prevIdle: 0
 
-    // /proc/stat gives CPU jiffies (needs two samples for a %), /proc/meminfo gives RAM,
-    // hwmon (k10temp / coretemp / zenpower) gives the package temp, thermal_zone0 as fallback.
     readonly property string statsScript: `
 head -n1 /proc/stat
 grep -E '^(MemTotal|MemAvailable):' /proc/meminfo
@@ -127,7 +120,6 @@ echo "T $t"
         }
     }
 
-    // ── bar icon ──
     Text {
         id: iconText
         anchors.centerIn: parent

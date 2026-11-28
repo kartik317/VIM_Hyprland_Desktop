@@ -26,13 +26,19 @@ hl.layer_rule({
 })
 
 hl.layer_rule({
-    match = { namespace = "clock-widget" },
+    match = { namespace = "bar" },
     blur = true,
     ignore_alpha = 0
 })
 
 hl.layer_rule({
-    match = { namespace = "bar" },
+    match = { namespace = "volume-osd" },
+    blur = true,
+    ignore_alpha = 0
+})
+
+hl.layer_rule({
+    match = { namespace = "brightness-osd" },
     blur = true,
     ignore_alpha = 0
 })
@@ -62,13 +68,6 @@ hl.layer_rule({
 })
 
 hl.layer_rule({
-    match = { namespace = "qs-clipboard" },
-    blur = true,
-    ignore_alpha = 0
-})
-
-
-hl.layer_rule({
     match = { namespace = "qs-tray" },
     blur = true,
     ignore_alpha = 0
@@ -84,6 +83,12 @@ hl.layer_rule({
 
 hl.layer_rule({
     match = { namespace = "notificationtoast" },
+    blur = true,
+    ignore_alpha = 0
+})
+
+hl.layer_rule({
+    match = { namespace = "clipboard" },
     blur = true,
     ignore_alpha = 0
 })

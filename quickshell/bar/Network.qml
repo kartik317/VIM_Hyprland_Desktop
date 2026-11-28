@@ -18,7 +18,6 @@ MouseArea {
     property bool compact: false   // true = icon only (used by the bar)
     property bool polling: false   // true = sample link speed + throughput every second
 
-    // ── new speed data (read these from the popup) ──
     property string linkSpeed: "--"   // negotiated wifi rate, e.g. "866 Mbit/s"
     property string rxRate: "--"      // live download, e.g. "1.2 MB/s"
     property string txRate: "--"      // live upload
@@ -69,7 +68,6 @@ MouseArea {
                                 : hovered ? Colors.colCyan
                                 : Colors.colFg
 
-    // ── speed sampling ──
     // iw gives the negotiated link rate (falls back to nmcli's AP rate if iw is missing),
     // /proc/net/dev gives byte counters for the live throughput.
     readonly property string statsScript:
@@ -163,4 +161,3 @@ MouseArea {
         }
     }
 }
-

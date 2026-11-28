@@ -4,10 +4,6 @@
 
 local terminal    = "kitty"
 local fileManager = "thunar"
-local menu        = "qs ipc call applauncher toggle"
-
-
-
 local mainMod = "SUPER" -- Sets "Windows" key as main modifier
 
 -- Example binds, see https://wiki.hypr.land/Configuring/Basics/Binds/ for more
@@ -16,17 +12,12 @@ hl.bind(mainMod .. " + C", hl.dsp.window.close())
 hl.bind(mainMod .. " + SHIFT + M", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
-hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu))
-hl.bind(mainMod .. " + SHIFT + P", hl.dsp.window.pseudo())
+hl.bind(mainMod .. " + SHIFT + CTRL + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only
 
-hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("qs ipc call wallpaper-switcher toggle"))
-hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd("qs ipc call live-wallpaper-switcher toggle"))
 hl.bind(mainMod .. " + Y", hl.dsp.exec_cmd(terminal .. " -e yazi"))
-hl.bind(mainMod .. " + SHIFT + V", hl.dsp.exec_cmd("qs ipc call clipboard toggle"))
 hl.bind("PRINT", hl.dsp.exec_cmd("hyprshot -m window"))
 hl.bind("SHIFT + PRINT", hl.dsp.exec_cmd("hyprshot -m region"))
-hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("qs ipc call lockscreen lock"))
 --hl.bind(mainMod .. " + period", hl.dsp.exec_cmd("wofi-emoji | wofi-copy"))
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("brave"))
 hl.bind(mainMod .. " + O", hl.dsp.exec_cmd("obsidian"))
@@ -35,7 +26,6 @@ hl.bind("CTRL + M", hl.dsp.exec_cmd("~/.config/hypr/scripts/toggle-glava.sh"))
 hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("swaync-client -t"))
 hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd("kitty -e nmtui"))
 hl.bind(mainMod .. " + Space", hl.dsp.exec_cmd("~/.config/hypr/scripts/toggle-quickshell.sh"))
-hl.bind(mainMod .. " + Escape", hl.dsp.exec_cmd("qs ipc call powermenu toggle"))
 hl.bind("ALT + C", hl.dsp.exec_cmd("hyprpicker"))
 hl.bind("CTRL + SHIFT + W", hl.dsp.exec_cmd("kitty --class weather -e linecast weather"))
 hl.bind("CTRL + SHIFT + M", hl.dsp.exec_cmd("~/.config/hypr/scripts/toggle-cava-bg.sh"))
@@ -43,24 +33,12 @@ hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("qs ipc call tray toggle"))
 
 -- bar
 hl.bind(mainMod .. " + I", hl.dsp.exec_cmd("qs ipc call bar setMode insert"))
-hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("qs ipc call bar setMode normal"))
-
--- popups toggle submap
-hl.bind(mainMod .. " + P", hl.dsp.submap("togglePopup"))
-
-hl.define_submap("togglePopup", function()
-    hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("qs ipc call bar togglePopup media"))
-    hl.bind(mainMod .. " + C", hl.dsp.exec_cmd("qs ipc call bar togglePopup clock"))
-    hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("qs ipc call bar togglePopup volume"))
-    hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("qs ipc call bar togglePopup wifi"))
-    hl.bind(mainMod .. " + S", hl.dsp.exec_cmd("qs ipc call bar togglePopup stats"))
-
-    hl.bind("escape", hl.dsp.submap("reset"))
-end)
+hl.bind(mainMod .. " + escape", hl.dsp.exec_cmd("qs ipc call bar setMode normal"))
+hl.bind(mainMod .. " + semicolon", hl.dsp.exec_cmd("qs ipc call bar setMode command"))
 
 -- notifications
-hl.bind(mainMod .. " + X", hl.dsp.exec_cmd("qs ipc call notifs dismissToast"))
-hl.bind(mainMod .. " + SHIFT + X", hl.dsp.exec_cmd("qs ipc call notifs dismissAllToasts"))
+hl.bind(mainMod .. " + X", hl.dsp.exec_cmd("qs ipc call notification-center dismissToast"))
+hl.bind(mainMod .. " + SHIFT + X", hl.dsp.exec_cmd("qs ipc call notification-center dismissAllToasts"))
 
 -- For Monocle layout
 hl.bind(mainMod .. " + Tab", hl.dsp.layout("cyclenext"))

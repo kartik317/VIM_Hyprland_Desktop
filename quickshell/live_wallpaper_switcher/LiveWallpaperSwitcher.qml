@@ -49,7 +49,7 @@ PanelWindow {
         onClicked: LiveWallpaperState.hide()
     }
 
-    // ── Outer border (matches launcher/power menu/wallpaper switcher) ─────────
+    // Outer border
     
     Rectangle {
 	id: container
@@ -83,11 +83,11 @@ PanelWindow {
         Component.onCompleted: forceActiveFocus()
         onVisibleChanged: if (visible) forceActiveFocus()
 
-        // ── Inner fill ─────────────────────────────────────────────────────
+        // Inner fill
         Rectangle {
             anchors.fill: parent
             anchors.margins: 1
-            color: Qt.alpha(Colors.colBg, 0.65)
+            color: Settings.transparency ? Qt.alpha(Colors.colBg, 0.65) : Colors.colBg
             radius: 0
             clip: true
 
@@ -97,7 +97,7 @@ PanelWindow {
 		    margins: 12
 		}
 		spacing: 8
-                // ── Header (terminal prompt style) ─────────────────────────────
+                // Header
                 Rectangle {
                     width: parent.width
                     height: 28
@@ -139,7 +139,7 @@ PanelWindow {
                     }
                 }
 
-		// ── Wallpaper strip ───────────────────────────────────────────
+		// Wallpaper strip
 
 		ListView {
 		    id: strip
@@ -232,7 +232,6 @@ PanelWindow {
                                 }
                             }
 
-                            // [SEL] tag, top-left (matches wallpaper switcher)
                             Rectangle {
                                 visible: thumb.isSelected
                                 anchors {
@@ -286,4 +285,3 @@ PanelWindow {
         }
     }
 }
-

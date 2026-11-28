@@ -84,7 +84,6 @@ Singleton {
 	}
     }
 
-    // Lets you drive this from hyprland keybinds via `qs ipc call`
     IpcHandler {
 	target: "media"
 	function playPause() { root.togglePlaying(); }

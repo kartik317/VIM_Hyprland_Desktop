@@ -3,8 +3,6 @@ import QtQuick.Layouts
 import Quickshell
 import "../theme"
 
-// Reusable Neovim-LSP-hover-style float.
-//
 //   Popup {
 //       target: someItem                 // item to attach to
 //       shown: someCondition             // when to show it
@@ -21,6 +19,9 @@ PopupWindow {
     // ── api ──
     property Item target
     property bool shown: false
+    // true = pointer passes straight through the card, so it never takes input or keyboard focus.
+    // Set false on a popup that has clickable content (it will then be able to steal focus).
+    property bool clickThrough: true
     property string title: ""
     property color titleColor: Colors.colCyan
     property string fontFamily: "JetBrainsMono Nerd Font"
@@ -36,6 +37,8 @@ PopupWindow {
     default property alias content: body.data
 
     // ── popup ──
+    readonly property Region noInputRegion: Region {}
+    mask: clickThrough ? noInputRegion : null
     visible: shown
     anchor.item: target
     anchor.edges: anchorEdges
@@ -55,7 +58,7 @@ PopupWindow {
         implicitHeight: col.implicitHeight + 16
         height: implicitHeight
         radius: 0
-        color: Qt.alpha(Colors.colBg, 0.9)
+        color: Settings.transparency ? Qt.alpha(Colors.colBg, 0.9) : Colors.colBg
         border.width: 1
         border.color: Colors.colCyan
 
@@ -69,7 +72,6 @@ PopupWindow {
             anchors.margins: 10
             spacing: 4
 
-            // title line (like the signature line in an LSP hover)
             Text {
                 visible: float.title !== ""
                 Layout.fillWidth: true
@@ -81,8 +83,6 @@ PopupWindow {
                 font.pixelSize: float.fontSize
                 font.bold: true
             }
-
-            // separator, like the --- in a markdown hover
             Rectangle {
                 visible: float.title !== ""
                 Layout.fillWidth: true
@@ -90,7 +90,6 @@ PopupWindow {
                 color: Colors.colBrightBlack
             }
 
-            // body: children declared inside HoverFloat land here
             ColumnLayout {
                 id: body
                 Layout.fillWidth: true
@@ -99,4 +98,3 @@ PopupWindow {
         }
     }
 }
-

@@ -9,14 +9,11 @@ import "../theme"
 WlSessionLock {
     id: lock
 
-    // ── customize these ────────────────────────────────────────
-    readonly property string promptUser: "thelinuxguy"
     readonly property string timezoneLabel: "IST"
     readonly property color termGreen: Colors.colCyan
     readonly property color termDim: Qt.rgba(1, 1, 1, 0.55)
     readonly property color termFg: Colors.colFg
     readonly property string termFont: "JetBrainsMono Nerd Font"
-    // ────────────────────────────────────────────────────────────
 
     locked: LockScreenState.locked
     onLockedChanged: {
@@ -70,15 +67,12 @@ WlSessionLock {
                 opacity: 0.65
             }
 
-            // ── Terminal card ─────────────────────────────────────
             Item {
                 id: card
-                // Wraps exactly around the text for perfect visual centering
                 width: contentColumn.implicitWidth
                 height: contentColumn.height
                 anchors.centerIn: parent
 
-                // live "date" command output
                 function formatDateLine(d) {
                     var days = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"]
                     var months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]
@@ -142,7 +136,6 @@ WlSessionLock {
                             text: "Password: "
                             font.family: lock.termFont
                             font.pixelSize: 16
-                            // Color changes to red instantly on failure
                             color: LockScreenState.authFailed ? Colors.colRed : lock.termFg
                         }
 
@@ -166,7 +159,6 @@ WlSessionLock {
                                 height: pwField.font.pixelSize + 2
                                 color: lock.termGreen
                                 
-                                // Hard terminal blink instead of smooth fade
                                 Timer {
                                     interval: 500
                                     running: true
@@ -200,7 +192,6 @@ WlSessionLock {
                     }
                 }
             }
-            // ──────────────────────────────────────────────────────
 
             Connections {
                 target: LockScreenState
