@@ -427,7 +427,7 @@ Scope {
 
                 MediaControls {
                     Layout.alignment: Qt.AlignVCenter
-                    Layout.rightMargin: 16
+                    Layout.rightMargin: 14
                     popupEnabled: bar.hoverEnabled
                     forceOpen: bar.keyPopupHere === "media"
                     fontFamily: root.fontFamily
@@ -437,7 +437,7 @@ Scope {
                 Clock {
                     id: clk
                     Layout.alignment: Qt.AlignVCenter
-                    Layout.rightMargin: 14
+                    Layout.rightMargin: 12
                     fontFamily: root.fontFamily
                     fontSize: root.fontSize
                 }

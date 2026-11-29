@@ -1,10 +1,10 @@
-cb
-ws
 al
+ws
 nc
-cp
-lws
+lock
+barrule setMouseHover true
+barrule setMouseHover false
+barrule setMouseHover flase
+barrule setTransparency true
 pw
-ps
-exec systemctl suspend
-systemctl suspend
+barrule setTransparency false
