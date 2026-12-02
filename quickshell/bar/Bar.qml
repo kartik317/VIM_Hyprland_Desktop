@@ -4,18 +4,10 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
 import Quickshell.Wayland
-import Quickshell.Services.UPower
 import "../theme"
 
 Scope {
     id: root
-
-    // battery (UPower reports percentage as 0..1)
-    readonly property var bat: UPower.displayDevice
-    readonly property int batPercent: bat ? Math.round(bat.percentage * 100) : 0
-    readonly property bool batCharging: bat
-        && (bat.state === UPowerDeviceState.Charging || bat.state === UPowerDeviceState.FullyCharged)
-    readonly property bool batLow: batPercent <= 15 && !batCharging
 
     readonly property string fontFamily: "JetBrainsMono Nerd Font"
     readonly property int fontSize: 12
@@ -443,7 +435,7 @@ Scope {
                 }
                 Popup {
                     target: clk
-		    shown: (bar.hoverEnabled && clk.hovered) || bar.keyPopupHere === "clock"
+                    shown: (bar.hoverEnabled && clk.hovered) || bar.keyPopupHere === "clock"
                     title: Qt.formatDate(clk.viewDate, "MMMM yyyy")
                     fontFamily: root.fontFamily
                     fontSize: root.fontSize
@@ -520,25 +512,10 @@ Scope {
                     PopupRow { label: "signal"; value: net.signalPercent + "%"; visible: net.active !== null }
                 }
 
-                // battery block
-                Rectangle {
-                    visible: root.bat && root.bat.isPresent
-                    Layout.fillHeight: true
-                    Layout.preferredWidth: visible ? 62 : 0
-                    Layout.minimumWidth: visible ? 62 : 0
-                    Layout.maximumWidth: visible ? 62 : 0
-                    implicitWidth: visible ? 62 : 0
-                    color: root.batLow ? Colors.colRed : Colors.colCyan
-
-                    Text {
-                        id: batText
-                        anchors.centerIn: parent
-                        text: (root.batCharging ? "+" : "") + root.batPercent + "%"
-                        color: Colors.colBg
-                        font.family: root.fontFamily
-                        font.pixelSize: root.fontSize
-                        font.bold: true
-                    }
+                // battery block (see Battery.qml)
+                Battery {
+                    fontFamily: root.fontFamily
+                    fontSize: root.fontSize
                 }
             }
 
@@ -561,3 +538,4 @@ Scope {
         }
     }
 }
+
