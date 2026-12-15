@@ -6,7 +6,7 @@ import QtQuick
 Singleton {
     id: root
     property bool visible: false
-    property string wallpaperDir: "/home/kartik/Pictures/Wallpapers" 
+    property string wallpaperDir: "/home/username/Pictures/Wallpapers" 
     property var wallpapers: []
     property int selectedIndex: 0
     property string currentWallpaper: ""

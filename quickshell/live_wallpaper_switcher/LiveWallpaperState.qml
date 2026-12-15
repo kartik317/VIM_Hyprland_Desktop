@@ -7,11 +7,11 @@ Singleton {
     id: root
 
     property bool visible: false
-    property string wallpaperDir: "/home/kartik/Videos/LiveWallpapers"
+    property string wallpaperDir: "/home/username/Videos/LiveWallpapers"
     property var wallpapers: []
     property int selectedIndex: 0
     property string currentWallpaper: ""
-    property string thumbDir: "/home/kartik/.cache/live_wallpaper_thumbs"
+    property string thumbDir: "/home/username/.cache/live_wallpaper_thumbs"
 
     function thumbFor(path) {
 	if (!path) return ""
@@ -27,7 +27,7 @@ Singleton {
 
     Process {
 	id: scanProcess
-	command: ["bash", "-c", "/home/kartik/.config/quickshell/live_wallpaper_switcher/generate_live_thumbs.sh '" + root.wallpaperDir + "'"]
+	command: ["bash", "-c", "/home/username/.config/quickshell/live_wallpaper_switcher/generate_live_thumbs.sh '" + root.wallpaperDir + "'"]
 	stdout: StdioCollector {
 	    onStreamFinished: {
 		const list = text.trim().length > 0 ? text.trim().split("\n") : []

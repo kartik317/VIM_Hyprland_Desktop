@@ -9,7 +9,7 @@ require("modules.windowrules")
 require("modules.layerrules")
 require("modules.workspace_rules")
 require("performance_mode")
-require("modules.plugins")
+--require("modules.plugins") install plugin dynamic-cursors plugin to use this module (repo: https://github.com/VirtCode/hypr-dynamic-cursors)
 -- to change border color with wallust
 require("hyprland-border")
 
