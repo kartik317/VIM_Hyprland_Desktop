@@ -40,7 +40,6 @@ Scope {
         if (m === "INSERT") return Colors.colGreen
         if (m === "VISUAL") return Colors.colMagenta
         if (m === "COMMAND") return Colors.colYellow
-        if (m === "FULL") return Colors.colFg
         return Colors.colCyan
     }
 
@@ -55,6 +54,9 @@ Scope {
     // message shown in the bar after a command (errors and confirmations)
     property string cmdMessage: ""
     property bool cmdIsError: false
+
+    // persistent calc result, stays until you run `clear`
+    property string calcResult: ""
 
     function flash(msg, isError) {
         cmdIsError = isError
@@ -133,6 +135,72 @@ Scope {
         flash(key + " -> " + val, false)
     }
 
+    // calc: safe expression evaluator (no eval). Supports + - * / % ^ ( ) and decimals.
+    function calculate(expr) {
+        var clean = expr.replace(/\s+/g, "")
+        var tokens = clean.match(/\d*\.?\d+|[-+*\/%^()]/g)
+        if (!tokens || tokens.join("") !== clean) return undefined
+
+        var pos = 0
+        var bad = false
+
+        function peek() { return tokens[pos] }
+
+        function parseExpr() {
+            var v = parseTerm()
+            while (peek() === "+" || peek() === "-") {
+                var op = tokens[pos++]
+                var r = parseTerm()
+                v = (op === "+") ? v + r : v - r
+            }
+            return v
+        }
+
+        function parseTerm() {
+            var v = parseFactor()
+            while (peek() === "*" || peek() === "/" || peek() === "%") {
+                var op = tokens[pos++]
+                var r = parseFactor()
+                if (op === "*") v = v * r
+                else if (op === "/") v = v / r
+                else v = v % r
+            }
+            return v
+        }
+
+        // unary +/- and right-associative power
+        function parseFactor() {
+            if (peek() === "-") { pos++; return -parseFactor() }
+            if (peek() === "+") { pos++; return parseFactor() }
+            var b = parsePrimary()
+            if (peek() === "^") { pos++; return Math.pow(b, parseFactor()) }
+            return b
+        }
+
+        function parsePrimary() {
+            var t = tokens[pos++]
+            if (t === "(") {
+                var v = parseExpr()
+                if (tokens[pos++] !== ")") bad = true
+                return v
+            }
+            var n = Number(t)
+            if (t === undefined || isNaN(n)) { bad = true; return 0 }
+            return n
+        }
+
+        var result = parseExpr()
+        if (bad || pos !== tokens.length || !isFinite(result)) return undefined
+        return Math.round(result * 1e10) / 1e10      // hide float noise (0.1+0.2)
+    }
+
+    function runCalc(expr) {
+        if (expr === "") { flash("usage: calc <expression>", true); return }
+        var r = calculate(expr)
+        if (r === undefined) { flash("invalid expression: " + expr, true); return }
+        calcResult = expr.replace(/\s+/g, "") + " = " + r
+    }
+
     // name -> args passed to `qs ipc call`
     readonly property var commands: ({
         "al": { args: ["applauncher", "toggle"] },
@@ -144,6 +212,16 @@ Scope {
         "nc": { args: ["notification-center", "toggle"] }
     })
 
+    // short name -> shell command to launch
+    // Don't reuse names from `commands` above 
+    readonly property var apps: ({
+        "yt": "brave --app-id=agimnkijcaahngcdmfeangaknmldooml",
+        "mc": "io.mrarm.mcpelauncher",
+        "br": "brave",
+        "dc": "discord",
+        "ytm": "brave --app-id=cinhimbnkkaeohfgghhklpknlkffjgod"
+    })
+
     readonly property var terminal: ["kitty", "-e"]
 
     function runCommand(raw) {
@@ -152,6 +230,20 @@ Scope {
         histIndex = -1
         if (name === "") return
         pushHistory(name)
+
+        // clear  ->  remove the calc result (and any message) from the bar
+        if (name === "clear") {
+            calcResult = ""
+            cmdMessage = ""
+            errorTimer.stop()
+            return
+        }
+
+        // calc <expression>  ->  show the result in the bar until `clear`
+        if (name === "calc" || name.indexOf("calc ") === 0) {
+            runCalc(name.substring(4).trim())
+            return
+        }
 
         // kitty <command>  ->  run inside a kitty window
         if (name === "kitty" || name.indexOf("kitty ") === 0) {
@@ -179,12 +271,21 @@ Scope {
             return
         }
 
-        // otherwise: built-in qs ipc commands
-        if (!commands.hasOwnProperty(name)) {
-            flash("unknown command: " + name, true)
+        // built-in qs ipc commands
+        if (commands.hasOwnProperty(name)) {
+            Quickshell.execDetached(["qs", "ipc", "call"].concat(commands[name].args))
             return
         }
-        Quickshell.execDetached(["qs", "ipc", "call"].concat(commands[name].args))
+
+        // app shortcuts: "yt" or "yt extra args" (extra args get appended)
+        var first = name.split(/\s+/)[0]
+        if (apps.hasOwnProperty(first)) {
+            var extra = name.substring(first.length).trim()
+            Quickshell.execDetached(["sh", "-c", apps[first] + (extra !== "" ? " " + extra : "")])
+            return
+        }
+
+        flash("unknown command: " + name, true)
     }
 
     Timer {
@@ -304,7 +405,11 @@ Scope {
                 RowLayout {
                     id: cmdLine
                     readonly property bool open: bar.focusedHere && root.mode === "COMMAND"
-                    visible: open || (bar.focusedHere && root.cmdMessage !== "")
+                    // calc result is shown on every monitor until cleared;
+                    // flash messages only on the focused one
+                    visible: open
+                        || (bar.focusedHere && root.cmdMessage !== "")
+                        || root.calcResult !== ""
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     spacing: 0
@@ -342,7 +447,9 @@ Scope {
 
                             // first word: command names
                             if (firstSpace === -1)
-                                return Object.keys(root.commands).concat(["exec", "kitty", "barrule"])
+                                return Object.keys(root.commands)
+                                    .concat(Object.keys(root.apps))
+                                    .concat(["exec", "kitty", "barrule", "calc", "clear"])
 
                             // second word of barrule: setX / getX
                             if (text.substring(0, firstSpace) !== "barrule"
@@ -374,7 +481,7 @@ Scope {
                             if (common.length < partial.length) return
 
                             var out = text.substring(0, start) + common
-                            var takesArg = common === "exec" || common === "kitty"
+                            var takesArg = common === "exec" || common === "kitty" || common === "calc"
                                 || common === "barrule" || common.indexOf("set") === 0
                             if (m.length === 1 && takesArg) out += " "
 
@@ -405,11 +512,16 @@ Scope {
                             cursorPosition = text.length
                         }
                     }
-                    // message flash (red = error, green = confirmation)
+
+                    // message flash (red = error, green = confirmation),
+                    // falls back to the persistent calc result (cyan)
                     Text {
-                        visible: !cmdLine.open && root.cmdMessage !== ""
-                        text: root.cmdMessage
-                        color: root.cmdIsError ? Colors.colRed : Colors.colGreen
+                        Layout.leftMargin: 0
+                        visible: !cmdLine.open && (root.cmdMessage !== "" || root.calcResult !== "")
+                        text: root.cmdMessage !== "" ? root.cmdMessage : root.calcResult
+                        color: root.cmdMessage !== ""
+                            ? (root.cmdIsError ? Colors.colRed : Colors.colGreen)
+                            : Colors.colCyan
                         font.family: root.fontFamily
                         font.pixelSize: root.fontSize
                     }
@@ -538,4 +650,3 @@ Scope {
         }
     }
 }
-
