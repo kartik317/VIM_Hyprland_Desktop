@@ -8,6 +8,7 @@ MouseArea {
     implicitWidth: iconText.implicitWidth
     implicitHeight: iconText.implicitHeight
     hoverEnabled: true
+    cursorShape: Qt.PointingHandCursor
 
     property string fontFamily: "JetBrainsMono Nerd Font"
     property bool polling: false
@@ -123,7 +124,7 @@ echo "T $t"
         id: iconText
         anchors.centerIn: parent
         text: root.icon
-        color: Colors.colFg
+        color: root.hovered ? Colors.colCyan : Colors.colFg
         font.family: root.fontFamily
         font.pixelSize: 14
     }

@@ -294,6 +294,19 @@ Scope {
         onTriggered: root.cmdMessage = ""
     }
 
+        // VISUAL mode: fullscreen drawing overlay. Windows only exist while in VISUAL,
+    // so everything drawn is discarded the moment the mode changes.
+    Variants {
+        model: root.mode === "VISUAL" ? Quickshell.screens : []
+
+        VisualCanvas {
+            fontFamily: root.fontFamily
+            fontSize: root.fontSize
+            hasFocus: Hyprland.focusedMonitor && Hyprland.focusedMonitor.name === modelData.name
+            onExitRequested: root.modeOverride = ""
+        }
+    }
+
     Variants {
         model: Quickshell.screens
 

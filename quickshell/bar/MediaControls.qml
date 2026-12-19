@@ -38,7 +38,7 @@ MouseArea {
         anchors.centerIn: parent
         text: String.fromCodePoint(0xF075A)
         color: !MediaState.hasPlayer ? Colors.colBrightBlack
-             : MediaState.isPlaying ? Colors.colCyan
+             : (MediaState.isPlaying || root.hovered) ? Colors.colCyan
              : Colors.colFg
         font.family: root.fontFamily
         font.pixelSize: 14
