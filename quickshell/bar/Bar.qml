@@ -219,10 +219,37 @@ Scope {
         "mc": "io.mrarm.mcpelauncher",
         "br": "brave",
         "dc": "discord",
-        "ytm": "brave --app-id=cinhimbnkkaeohfgghhklpknlkffjgod"
+	"ytm": "brave --app-id=cinhimbnkkaeohfgghhklpknlkffjgod",
+	"claude": "brave --app-id=fmpnliohjhemenmnlpbfagaolkdacoja"
     })
 
     readonly property var terminal: ["kitty", "-e"]
+
+    // ---- music visualizer data (one cava process shared by all monitors) ----
+    property var cavaValues: []
+    readonly property int cavaBars: 64
+
+    Process {
+        id: cava
+        running: Settings.musicVisualizer
+        command: ["sh", "-c",
+            "f=\"${XDG_RUNTIME_DIR:-/tmp}/qs-cava.conf\"; "
+            + "printf '[general]\\nbars = " + root.cavaBars + "\\nframerate = 30\\n"
+            + "[input]\\nmethod = pulse\\nsource = auto\\n"
+            + "[output]\\nmethod = raw\\nraw_target = /dev/stdout\\ndata_format = ascii\\n"
+            + "ascii_max_range = 100\\nbar_delimiter = 59\\nframe_delimiter = 10\\n' > \"$f\"; "
+            + "exec cava -p \"$f\""]
+
+        stdout: SplitParser {
+            onRead: function(data) {
+                root.cavaValues = data.split(";")
+                    .filter(function(s) { return s !== "" })
+                    .map(function(s) { return Number(s) })
+            }
+        }
+
+        onRunningChanged: if (!running) root.cavaValues = []
+    }
 
     function runCommand(raw) {
         var name = raw.trim()
@@ -294,7 +321,7 @@ Scope {
         onTriggered: root.cmdMessage = ""
     }
 
-        // VISUAL mode: fullscreen drawing overlay. Windows only exist while in VISUAL,
+    // VISUAL mode: fullscreen drawing overlay. Windows only exist while in VISUAL,
     // so everything drawn is discarded the moment the mode changes.
     Variants {
         model: root.mode === "VISUAL" ? Quickshell.screens : []
@@ -399,8 +426,12 @@ Scope {
                 // Active window title
                 Text {
                     id: windowTitle
-                    Layout.fillWidth: !cmdLine.visible
-                    Layout.maximumWidth: cmdLine.visible ? bar.width * 0.4 : Number.POSITIVE_INFINITY
+                    // when the visualizer is on, the title only takes its own width
+                    // so the visualizer can use the space that's left
+                    Layout.fillWidth: !cmdLine.visible && !Settings.musicVisualizer
+                    Layout.maximumWidth: (cmdLine.visible || Settings.musicVisualizer)
+                        ? bar.width * 0.4
+                        : Number.POSITIVE_INFINITY
                     Layout.leftMargin: 10
                     Layout.rightMargin: 10
                     elide: Text.ElideRight
@@ -423,7 +454,9 @@ Scope {
                     visible: open
                         || (bar.focusedHere && root.cmdMessage !== "")
                         || root.calcResult !== ""
-                    Layout.fillWidth: true
+                    // while typing it takes all the space; otherwise it only stretches
+                    // if the visualizer isn't there to use the leftover room
+                    Layout.fillWidth: open || !Settings.musicVisualizer
                     Layout.fillHeight: true
                     spacing: 0
 
@@ -540,6 +573,18 @@ Scope {
                     }
 
                     Item { Layout.fillWidth: true }   // pushes everything else to the right
+                }
+
+                // music visualizer: fills whatever space is left after the window title.
+                MusicVisualizer {
+                    visible: Settings.musicVisualizer && !cmdLine.open
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    Layout.leftMargin: 10
+                    Layout.rightMargin: 10
+                    Layout.topMargin: 3
+                    Layout.bottomMargin: 3
+                    values: root.cavaValues
                 }
 
                 MediaControls {
